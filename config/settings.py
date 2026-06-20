@@ -1,8 +1,14 @@
 """
 Global configuration and constants.
+API 키는 .env 파일에서 로드합니다.
 """
+import os
 from dataclasses import dataclass, field
 from typing import List
+
+from dotenv import load_dotenv
+
+load_dotenv()  # .env 파일 자동 로드
 
 
 @dataclass
@@ -40,13 +46,17 @@ class ScannerConfig:
 
 @dataclass
 class SentimentConfig:
-    # NewsAPI key (optional — falls back to free sources)
-    newsapi_key: str = ""
-    # Number of recent articles to analyze per ticker
+    newsapi_key: str = field(default_factory=lambda: os.getenv("NEWSAPI_KEY", ""))
     articles_per_ticker: int = 5
-    # Sentiment thresholds
     bullish_threshold: float = 0.2
     bearish_threshold: float = -0.2
+
+
+@dataclass
+class PolygonConfig:
+    api_key: str = field(default_factory=lambda: os.getenv("POLYGON_API_KEY", ""))
+    # 무료 플랜: 15분 지연. 유료 플랜: 실시간
+    plan: str = "free"  # "free" | "paid"
 
 
 @dataclass
@@ -70,7 +80,7 @@ class AppConfig:
     scanner: ScannerConfig = field(default_factory=ScannerConfig)
     sentiment: SentimentConfig = field(default_factory=SentimentConfig)
     fomc: FOMCConfig = field(default_factory=FOMCConfig)
-    # Market hours (Eastern Time)
+    polygon: PolygonConfig = field(default_factory=PolygonConfig)
     market_open: str = "09:30"
     market_close: str = "16:00"
     timezone: str = "America/New_York"
